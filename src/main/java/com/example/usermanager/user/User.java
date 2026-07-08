@@ -1,17 +1,40 @@
 package com.example.usermanager.user;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "users")
 public class User {
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
     private String username;
+
+    @Column(nullable = false)
     private String nickname;
 
-    public User(long id, String username, String nickname) {
+    public User() {
+    }
+
+    public User(String username, String nickname) {
+        this.username = username;
+        this.nickname = nickname;
+    }
+
+    public User(Long id, String username, String nickname) {
         this.id = id;
         this.username = username;
         this.nickname = nickname;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -21,6 +44,14 @@ public class User {
 
     public String getNickname() {
         return nickname;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public void setNickname(String nickname) {

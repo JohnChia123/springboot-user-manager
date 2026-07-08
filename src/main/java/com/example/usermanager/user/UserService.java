@@ -1,13 +1,15 @@
 package com.example.usermanager.user;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
 
-    // Spring Boot dependency injection happens here
+    // Spring dependency injection
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -21,15 +23,19 @@ public class UserService {
             nickname = username;
         }
 
-        return userRepository.save(username, nickname);
+        User user = new User(username, nickname);
+
+        return userRepository.save(user);
     }
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    public User getUserById(long id) {
-        return userRepository.findById(id);
+    public User getUserById(Long id) {
+        Optional<User> user = userRepository.findById(id);
+
+        return user.orElse(null);
     }
 
     public User updateNickname(long id, String nickname) {
@@ -37,10 +43,24 @@ public class UserService {
             throw new IllegalArgumentException("Nickname cannot be empty");
         }
 
-        return userRepository.updateNickname(id, nickname);
+        Optional<User> optionalUser = userRepository.findById(id);
+
+        if (optionalUser.isEmpty()) {
+            return null;
+        }
+
+        User user = optionalUser.get();
+        user.setNickname(nickname);
+
+        return userRepository.save(user);
     }
 
-    public boolean deleteUser(long id) {
-        return userRepository.deleteById(id);
+    public boolean deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            return false;
+        }
+
+        userRepository.deleteById(id);
+        return true;
     }
 }
