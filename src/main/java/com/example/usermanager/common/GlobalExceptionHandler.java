@@ -1,6 +1,6 @@
 package com.example.usermanager.common;
 
-import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
@@ -17,13 +17,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleMissingInput(MethodArgumentNotValidException ex) {
-        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
+    public ResponseEntity<Map<String, String>> handleMissingInput(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = ex.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage));
 
-        String message = fieldErrors.stream()
-                .map(FieldError::getDefaultMessage)
-                .collect(Collectors.joining("\n "));
-
-        return ResponseEntity.badRequest().body(message);
+        return ResponseEntity.badRequest().body(errors);
     }
 }
